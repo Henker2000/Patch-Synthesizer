@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :root.app{--H:min(100vh,calc(100dvh + var(--st)));height:var(--H);overflow:auto}
 body{padding-top:var(--st)}
 #sf{position:fixed;top:0;left:0;right:0;height:var(--st);background:#343437;z-index:9}
-body .wrap,body .shelf .wrap{padding-left:max(6px,1vw,env(safe-area-inset-left,0px));padding-right:max(6px,1vw,env(safe-area-inset-right,0px))}
+@media(orientation:landscape){body .wrap,body .shelf .wrap{padding-left:max(6px,1vw,env(safe-area-inset-left,0px));padding-right:max(6px,1vw,env(safe-area-inset-right,0px))}}
 body .shelf{padding-bottom:max(9px,calc(2px + .8*var(--sb)))}
 body dialog{max-height:calc(100% - 24px - 2*var(--st))}
 </style>
@@ -126,6 +126,7 @@ main{flex:1;min-height:0}
 #status.show{opacity:1}
 .view{position:absolute;inset:0;background:linear-gradient(195deg,#d5d0c5,#c2bdb1);padding:6px;overflow:hidden}
 .view[hidden],.btn[hidden]{display:none}
+.kn .sh{display:none}
 .kw{display:flex;flex-direction:column;align-items:center;position:relative;z-index:0;font-size:12px;line-height:14px;flex:1}.kw span{pointer-events:none;white-space:nowrap}
 #pat:not([hidden]){display:grid;gap:6px;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr)}
 .prow{display:flex;gap:4px}.prow .btn{flex:1 1 auto;padding:0 6px;height:36px;font-size:14px}.prow .ab{flex:1 1 30px;font-weight:500;position:relative}
@@ -227,6 +228,19 @@ dialog p{margin:0;font-size:14px;line-height:1.35}
 .txt{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;outline-offset:4px}.txt p{font-size:16px;line-height:1.4;margin-bottom:10px}
 #lst{flex:1 1 auto;min-height:60px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid #0004;touch-action:pan-y}
 .it{display:flex;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #0003}.it>div{flex:1;overflow:hidden}.it strong{display:block;font-weight:500;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it small{font-size:13px}.it .btn{min-height:44px}
+/* iPhone hochkant: Regler nebeneinander, dafür alles deutlich größer */
+@media(max-width:679px) and (min-height:620px) and (orientation:portrait){
+ :root{--w:6px;--fs:13px;--k:clamp(26px,calc(7.2*var(--u) - 16px),50px);--c1:clamp(27px,calc(10.2*var(--u) - 37px),56px);--j:clamp(20px,calc(var(--c1) - 11px),38px);--kn:calc(2*var(--k) + 32px);--ft:clamp(17px,2.6dvh,24px);--sh:clamp(40px,calc(7.2*var(--u)),66px)}
+ :root.kb{--k:clamp(24px,calc(6.6*var(--u) - 16px),46px);--c1:clamp(25px,calc(9.2*var(--u) - 31px),53px);--sh:clamp(56px,calc(10.8*var(--u)),104px)}
+ main.wrap{padding-inline:0}.inst{border-radius:0;box-shadow:none}header.strip{padding-inline:6px}.shelf{margin-top:0}
+ .kn>div{line-height:14px}
+ #g-rib .kn,#g-gen .kn{height:calc(var(--k) + 26px);flex-wrap:nowrap}#g-gen .kn>div{width:50%}
+ .kn.side{--k:calc((var(--kn) - 12px)/3)}.kn.side>div{gap:5px;padding-left:4px}
+ .kn:empty{display:none}.jk{flex:1 0 auto}
+ .jk>div{justify-content:space-evenly}.jack{width:40px;font-size:12px}.jk em{line-height:16px}
+ .mod h3{font-size:14px}.scope{height:92%;aspect-ratio:auto;width:94%;max-width:none}
+ .kn .lg{display:none}.kn .sh{display:inline}
+}
 </style>
 <div class="shelf"><div class="wrap">
   <button class="btn ic" id="kbt"></button>
@@ -297,7 +311,7 @@ const knob=(k,lab,c)=>`<div class="knob" data-k="${k}"${c==null?'':` data-c="${c
 const J={};
 const jack=(j,d,mod)=>{const w=j[1].startsWith('<');J[j[0]]={d,name:`${mod.n} ${j[2]||j[1]||'Out'}`};
  return `<button class="jack ${d}${w?' wave':''}" data-j="${j[0]}" aria-label="${mod.n}, ${d=='in'?'Eingang':'Ausgang'} ${j[2]||j[1]}">${w?j[1]:''}<i></i>${w||!j[1]?'':j[1]}</button>`};
-$('panel').innerHTML=G.map(g=>`<section class="grp ${g.d?'dk':''}" id="${g.id}"><h2>${g.t}</h2><div class="mods">${g.m.map(m=>`<div class="mod" style="--f:${m.f||1}"><div class="kn ${m.c||''}">${m.p?'<div><button class="knob" id="pwr" aria-label="Hauptschalter" aria-pressed="false"><u></u></button><span>Power</span></div>':''}${m.k.map(k=>`<div>${knob(k,m.n+' '+K[k][0])}<span>${K[k][0]}</span></div>`).join('')}</div><div class="jk">${m.i.length?`<div><em>In</em>${m.i.map(j=>jack(j,'in',m)).join('')}</div>`:''}${m.o.length?`<div><em>Out</em>${m.o.map(j=>jack(j,'out',m)).join('')}</div>`:''}</div><h3>${m.n}</h3></div>`).join('')}</div></section>`).join('');
+$('panel').innerHTML=G.map(g=>`<section class="grp ${g.d?'dk':''}" id="${g.id}"><h2>${g.t}</h2><div class="mods">${g.m.map(m=>`<div class="mod" style="--f:${m.f||1}"><div class="kn ${m.c||''}">${m.p?'<div><button class="knob" id="pwr" aria-label="Hauptschalter" aria-pressed="false"><u></u></button><span>Power</span></div>':''}${m.k.map(k=>`<div>${knob(k,m.n+' '+K[k][0])}<span>${K[k][0]=='Pulse width'?'<b class="lg" style="font-weight:400">Pulse width</b><b class="sh" style="font-weight:400">Width</b>':K[k][0]}</span></div>`).join('')}</div><div class="jk">${m.i.length?`<div><em>In</em>${m.i.map(j=>jack(j,'in',m)).join('')}</div>`:''}${m.o.length?`<div><em>Out</em>${m.o.map(j=>jack(j,'out',m)).join('')}</div>`:''}</div><h3>${m.n}</h3></div>`).join('')}</div></section>`).join('');
 
 /* ---------- Klänge und Grundstück ---------- */
 const g='#7fd03b',b='#3d8fe0',r='#e0374d', CC=['#5aa626','#3482d6','#d8394c','#d6960f'];
@@ -672,7 +686,7 @@ if(root.classList.contains('app')){let nT;const nudge=()=>{clearTimeout(nT);nT=s
  nudge();addEventListener('pageshow',nudge);addEventListener('orientationchange',nudge);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nudge()})}
 
 /* ---------- Neue Fassung holen ---------- */
-const VERSION=2; // bei jeder Lieferung erhöhen, auch in version.json
+const VERSION=3; // bei jeder Lieferung erhöhen, auch in version.json
 function updateCheck(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(({v})=>{let u=null;try{u=sessionStorage.getItem('upd')}catch{}
  if(v>VERSION&&u!==String(v)&&!seq.on&&!touch&&!document.querySelector('dialog[open]')){try{sessionStorage.setItem('upd',v);localStorage.setItem('patchsynth',snap())}catch{return}const q=new URL(location.href);q.searchParams.set('v',v);location.replace(q)}}).catch(()=>{})}
 setTimeout(updateCheck,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCheck()});
