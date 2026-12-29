@@ -137,6 +137,7 @@ main{flex:1;min-height:0}
 #roll{position:relative;touch-action:none;cursor:crosshair;border:1px solid var(--dark);background:repeating-linear-gradient(90deg,#1c1b1a 0 1px,#0000 1px 25%),repeating-linear-gradient(90deg,#1c1b1a44 0 1px,#0000 1px 6.25%),#e4dfd4;overflow:hidden}
 #roll .r{position:absolute;left:0;right:0;height:7.6923%;border-bottom:1px solid #1c1b1a30;pointer-events:none}#roll .r.b{background:#1c1b1a22}
 #roll .n{position:absolute;width:6.25%;height:7.6923%;padding:1px;pointer-events:none}#roll .n::before{content:"";display:block;height:100%;width:var(--l,100%);border-radius:2px;background:var(--cc);box-shadow:inset 0 0 0 1px #0004}
+#roll .n.hd::before{margin-left:-4px;width:calc(var(--l,100%) + 4px);border-radius:0 2px 2px 0;box-shadow:inset 0 1px #0004,inset 0 -1px #0004,inset -1px 0 #0004}
 #roll .n.far::before{opacity:.45;height:35%}
 #ph,#cu{position:absolute;top:0;bottom:0;width:6.25%;pointer-events:none}#ph{background:#fff9}#cu{box-shadow:inset 0 0 0 2px #d23346}
 .tie>span{font-size:12px;align-self:center}.tie>div{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px}
@@ -254,7 +255,7 @@ dialog p{margin:0;font-size:14px;line-height:1.35}
    <p><b>Kanäle 1 bis 4:</b> Jeder Kanal ist ein eigener Synthesizer mit eigenen Kabeln, Reglern und Noten. Klang im Auswahlfeld aussuchen oder selbst stecken.</p>
    <p><b>Synth:</b> Kabel von Blau (Ausgang) nach Rot (Eingang) ziehen oder beide Buchsen antippen. Stecker ins Leere ziehen entfernt das Kabel. Regler hoch und runter wischen, seitlich wegziehen wird feiner, Doppeltippen setzt zurück.</p>
    <p><b>Env</b> ist eine Hüllkurve: Sie springt bei jeder Note hoch und klingt ab. In den CV-Eingang vom Filter gesteckt zupft es, in den vom VCO wird es eine Trommel.</p>
-   <p><b>Pattern:</b> Ins Raster tippen setzt Noten, nochmal tippen löscht, ziehen malt. „Bind.“ hält eine Note bis zum nächsten Schritt. A bis D sind vier Pattern, „Kette“ spielt alle gefüllten nacheinander. ▼ ▲ verschiebt das Raster um eine Oktave.</p>
+   <p><b>Pattern:</b> Ins Raster tippen setzt Noten, nochmal tippen löscht, ziehen malt. Die Breite zeigt, wie lange die Note klingt: „Länge“ gilt für den ganzen Kanal, „Bind.“ hält eine einzelne Note bis zum nächsten Schritt. A bis D sind vier Pattern, „Kette“ spielt alle gefüllten nacheinander. ▼ ▲ verschiebt das Raster um eine Oktave.</p>
    <p><b>Aufn.</b> nimmt auf: Läuft das Stück, landet dein Spiel im Takt. Steht es, füllt jede Taste den nächsten Schritt.</p>
    <p><b>Mixer:</b> Hier laufen alle Kanäle zusammen. Lautstärke, Pan, M für stumm, S für nur diesen Kanal.</p>
    <p><b>Spielen:</b> Der Knopf unten links wechselt zwischen Band und Klaviatur. „Dauerton“ lässt den Ton stehen. Am Computer spielen die Tasten A bis L, die Leertaste startet.</p>
@@ -333,8 +334,8 @@ const pat=(n,t='')=>({n:Array.from({length:16},(_,i)=>n[i]||null),t:Array.from({
 const chK=Object.keys(K).filter(i=>!glob(i)), gK=Object.keys(K).filter(glob);
 const mk=(p,o={})=>({k:{...Object.fromEntries(chK.map(i=>[i,K[i][1]])),...p[1],...o.k},c:p[2].map(c=>[...c]),hold:1,quant:0,pos:.5,v:null,lo:36,mute:0,solo:0,pre:p[0],p:[0,1,2,3].map(ePat),...p[3],...o.s});
 const by=n=>P.find(p=>p[0]==n), _=0;
-const demo=()=>({v:2,cur:0,pat:0,chain:1,kb:0,oct:3,view:'syn',name:'',g:Object.fromEntries(gK.map(i=>[i,K[i][1]])),ch:[
- mk(P[0],{k:{'a.vol':.5},s:{lo:48,p:[pat([57,_,_,60,_,_,64,_,62,_,_,60,_,_,55,_],'x..x..x.x..x..x.'),pat([57,_,_,60,_,_,53,_,55,_,_,60,_,59,55,_],'x..x..x.x..x..x.'),ePat(),ePat()]}}),
+const demo=()=>({v:3,cur:0,pat:0,chain:1,kb:0,oct:3,view:'syn',name:'',g:Object.fromEntries(gK.map(i=>[i,K[i][1]])),ch:[
+ mk(P[0],{k:{'a.vol':.5},s:{lo:48,p:[pat([57,_,_,60,_,_,64,_,62,_,_,60,_,_,55,_],''),pat([57,_,_,60,_,_,53,_,55,_,_,60,_,59,55,_],''),ePat(),ePat()]}}),
  mk(by('Zupfbass'),{k:{'a.vol':.7},s:{lo:36,p:[pat([45,_,45,_,_,48,_,45,43,_,43,_,_,47,43,_]),pat([41,_,41,_,_,48,_,41,43,_,43,_,47,_,43,47]),ePat(),ePat()]}}),
  mk(by('Hi-Hat'),{k:{'a.vol':.5,'x.pan':.62},s:{lo:36,p:[pat([_,_,45,_,_,_,45,_,_,_,45,_,_,45,45,_]),pat([_,_,45,_,_,_,45,_,_,_,45,_,45,45,45,45]),ePat(),ePat()]}}),
  mk(by('Kick'),{k:{'a.vol':.8},s:{lo:36,p:[pat([45,_,_,_,45,_,_,_,45,_,_,_,45,_,_,_]),pat([45,_,_,_,45,_,_,_,45,_,_,45,45,_,_,_]),ePat(),ePat()]}})]});
@@ -400,6 +401,10 @@ function knobAudio(id,c=R.cur){if(!ac)return;
 const ribV=s=>{const x=s.pos*oct(s.k['rib.scale']);return s.quant?Math.round(x*12)/12:x}, baseV=s=>s.v??ribV(s);
 const glide=s=>.003+.13*s.k['p.glide']**2;
 function cvAudio(c=R.cur){if(ac&&E[c])set(E[c].N.cv.offset,baseV(R.ch[c]),Math.max(.008,glide(R.ch[c])))}
+/* Welche Note je Schritt klingt, auch gehaltene; Bindungen ohne Note fallen weg, gelöschte Noten nehmen ihre mit */
+const sounds=q=>{let a=null;return q.n.map((n,i)=>a=n??(i&&q.t[i-1]?a:null))};
+const norm=q=>{sounds(q).forEach((m,i)=>{if(m==null)q.t[i]=0});return q};
+const put=(q,i,m)=>{if(m==null){q.n[i]=null;q.t[i]=0;if(i)q.t[i-1]=0}else{if(q.n[i]==null)q.t[i]=0;q.n[i]=m}norm(q)};
 const seqd=s=>s.p.some(p=>p.n.some(n=>n!=null));
 function gateAudio(c=R.cur){if(!ac||!E[c])return;const s=R.ch[c],o=(s.hold&&!(seq.on&&seqd(s)))||(touch&&c==R.cur);set(E[c].N.gate.gain,o?1:0,o?.005:rel(s.k['p.rel']))}
 function trig(c,t=now()){const e=E[c].N.env.offset;set(e,3,.001,t);set(e,0,rel(R.ch[c].k['p.rel']),t+.006)}
@@ -480,10 +485,12 @@ function validCh(o,d){if(!o||!o.k||!Array.isArray(o.c))return d;const n=mk(P[0])
  for(const i of chK)n.k[i]=num(o.k[i],0,1,n.k[i]);
  n.c=o.c.filter(c=>Array.isArray(c)&&J[c[0]]?.d=='out'&&J[c[1]]?.d=='in').map(c=>[c[0],c[1],[g,b,r].includes(c[2])?c[2]:g]);
  for(const i of['hold','quant','mute','solo'])n[i]=o[i]?1:0;n.pos=num(o.pos,0,1,.5);n.v=Number.isFinite(o.v)?clamp(o.v,-5,8):null;n.lo=num(o.lo,12,96,36);n.pre=typeof o.pre=='string'?o.pre.slice(0,40):'';
- n.p=[0,1,2,3].map(i=>{const q=o.p?.[i];return q&&Array.isArray(q.n)?{n:Array.from({length:16},(_,j)=>Number.isInteger(q.n[j])?clamp(q.n[j],12,115):null),t:Array.from({length:16},(_,j)=>q.t?.[j]?1:0)}:(o.p?ePat():d.p[i])});return n}
+ n.p=[0,1,2,3].map(i=>{const q=o.p?.[i];return q&&Array.isArray(q.n)?norm({n:Array.from({length:16},(_,j)=>Number.isInteger(q.n[j])?clamp(q.n[j],12,115):null),t:Array.from({length:16},(_,j)=>q.t?.[j]?1:0)}):(o.p?ePat():d.p[i])});return n}
 function valid(o){const d=demo();if(!o)return d;
  if(!Array.isArray(o.ch)){d.ch[0]=validCh(o,d.ch[0]);return d} // Stand aus der ersten Fassung wird Kanal 1
- d.ch=d.ch.map((c,i)=>validCh(o.ch[i],c));for(const i of gK)d.g[i]=num(o.g?.[i],0,1,d.g[i]);
+ d.ch=d.ch.map((c,i)=>validCh(o.ch[i],c));
+ if(!(o.v>=3))for(const p of d.ch[0].p.slice(0,2)){for(const i of[0,3,6,8,11,14])p.t[i]=0;norm(p)} // Bindungen aus dem alten Beispielstück entfernen
+ for(const i of gK)d.g[i]=num(o.g?.[i],0,1,d.g[i]);
  d.cur=num(o.cur,0,3,0)|0;d.pat=num(o.pat,0,3,0)|0;d.chain=o.chain?1:0;d.kb=o.kb?1:0;d.oct=num(o.oct,0,7,3)|0;d.view=['syn','pat','mix'].includes(o.view)?o.view:'syn';d.name=typeof o.name=='string'?o.name.slice(0,40):'';return d}
 function load(n,keep){if(keep)for(const i of['cur','view','kb','oct'])n[i]=R[i];
  R=n;loose=null;R.ch.forEach((_,i)=>{wire(i);chK.forEach(k=>knobAudio(k,i));cvAudio(i);gateAudio(i)});knobAudio('g.vol');muteAudio();
@@ -542,18 +549,18 @@ function drawPat(){const q=Q(),lo=S.lo,L=20+80*S.k['p.gate'];
  $('labs').innerHTML=Array.from({length:13},(_,i)=>{const m=lo+12-i;return`<div class="${isB(m)?'b':''}">${isB(m)?'':nm(m)}</div>`}).join('');
  all('#roll .r').forEach((e,i)=>e.classList.toggle('b',isB(lo+12-i)));
  let snd=null;$('ns').innerHTML=q.n.map((n,i)=>{const ti=snd!=null&&q.t[i-1],m=n??(ti?snd:null);if(m==null){snd=null;return''}snd=m;const row=lo+12-m,far=row<0||row>12;
-  return`<div class="n ${far?'far':''}" style="left:${i*6.25}%;top:${clamp(row,0,12)*7.6923}%;--l:${q.t[i]?100:L}%"></div>`}).join('');
- all('#ties button').forEach((e,i)=>e.setAttribute('aria-pressed',!!q.t[i]));all('.ab').forEach((e,i)=>e.setAttribute('aria-pressed',i==R.pat));$('chain').setAttribute('aria-pressed',!!R.chain);
+  return`<div class="n ${far?'far':''}${n==null?' hd':''}" style="left:${i*6.25}%;top:${clamp(row,0,12)*7.6923}%;--l:${q.t[i]?100:L}%"></div>`}).join('');
+ const sn=sounds(q);all('#ties button').forEach((e,i)=>{e.setAttribute('aria-pressed',!!q.t[i]);e.style.opacity=sn[i]==null?.35:1});all('.ab').forEach((e,i)=>e.setAttribute('aria-pressed',i==R.pat));$('chain').setAttribute('aria-pressed',!!R.chain);
  $('cu').hidden=!(rec&&!seq.on);$('cu').style.left=cur*6.25+'%';head()}
 function hear(m){if(!on||seq.on||!E[R.cur])return;const e=E[R.cur].N,t=now(),s=S;set(e.cv.offset,(m-45)/12,.003);set(e.gate.gain,1,.003);trig(R.cur);set(e.gate.gain,s.hold?1:0,rel(s.k['p.rel']),t+.16);if(s.hold)set(e.cv.offset,baseV(s),.01,t+.3)}
 const roll=$('roll');let pd=null;
 const cell=v=>{const q=roll.getBoundingClientRect();return[clamp((v.clientX-q.left)/q.width*16|0,0,15),S.lo+12-clamp((v.clientY-q.top)/q.height*13|0,0,12)]};
-roll.onpointerdown=v=>{v.preventDefault();roll.setPointerCapture(v.pointerId);roll.focus({preventScroll:true});const[c,m]=cell(v),q=Q();pd={p:snap(),del:q.n[c]===m,c,m,lc:c};cur=c;q.n[c]=pd.del?null:m;if(!pd.del)hear(m);drawPat();if(!pd.del)tip(roll,`Schritt ${c+1}: ${nm(m)}`)};
-roll.onpointermove=v=>{if(!pd)return;const[c,m]=cell(v);if(c==pd.c&&m==pd.m)return;const q=Q();const a=Math.min(c,pd.c),z=Math.max(c,pd.c);for(let i=a;i<=z;i++)if(i!=pd.c||c==pd.c)q.n[i]=pd.del?null:m;if(!pd.del&&m!=pd.m)hear(m);pd.c=c;pd.m=m;cur=c;drawPat();if(!pd.del)tip(roll,`Schritt ${c+1}: ${nm(m)}`)};
+roll.onpointerdown=v=>{v.preventDefault();roll.setPointerCapture(v.pointerId);roll.focus({preventScroll:true});const[c,m]=cell(v),q=Q();pd={p:snap(),del:sounds(q)[c]===m,c,m,lc:c};cur=c;put(q,c,pd.del?null:m);if(!pd.del)hear(m);drawPat();if(!pd.del)tip(roll,`Schritt ${c+1}: ${nm(m)}`)};
+roll.onpointermove=v=>{if(!pd)return;const[c,m]=cell(v);if(c==pd.c&&m==pd.m)return;const q=Q();const a=Math.min(c,pd.c),z=Math.max(c,pd.c);for(let i=a;i<=z;i++)if(i!=pd.c||c==pd.c)put(q,i,pd.del?null:m);if(!pd.del&&m!=pd.m)hear(m);pd.c=c;pd.m=m;cur=c;drawPat();if(!pd.del)tip(roll,`Schritt ${c+1}: ${nm(m)}`)};
 roll.onpointerup=roll.onpointercancel=()=>{if(pd)push(pd.p);pd=null};
-roll.onkeydown=v=>{const q=Q(),p=snap(),k=v.key;if(k=='ArrowLeft')cur=(cur+15)%16;else if(k=='ArrowRight')cur=(cur+1)%16;else if(k=='ArrowUp'||k=='ArrowDown'){q.n[cur]=q.n[cur]==null?S.lo:clamp(q.n[cur]+(k=='ArrowUp'?1:-1),12,115);hear(q.n[cur])}else if(k=='Delete'||k=='Backspace')q.n[cur]=null;else return;
+roll.onkeydown=v=>{const q=Q(),p=snap(),k=v.key;if(k=='ArrowLeft')cur=(cur+15)%16;else if(k=='ArrowRight')cur=(cur+1)%16;else if(k=='ArrowUp'||k=='ArrowDown'){put(q,cur,q.n[cur]==null?S.lo:clamp(q.n[cur]+(k=='ArrowUp'?1:-1),12,115));hear(q.n[cur])}else if(k=='Delete'||k=='Backspace')put(q,cur,null);else return;
  v.preventDefault();drawPat();$('cu').hidden=false;push(p)};
-$('ties').onclick=e=>{const i=e.target.dataset.t;if(i==null)return;const p=snap(),q=Q();q.t[i]=q.t[i]?0:1;drawPat();push(p)};
+$('ties').onclick=e=>{const i=e.target.dataset.t;if(i==null)return;const p=snap(),q=Q();if(sounds(q)[i]==null)return say('Hier ist keine Note. Setze zuerst eine ins Raster.');q.t[i]=q.t[i]?0:1;norm(q);drawPat();push(p)};
 $('pat').addEventListener('click',e=>{const i=e.target.dataset.pt;if(i==null)return;R.pat=+i;if(seq.on&&!R.chain)say(`Pattern ${'ABCD'[i]} spielt ab dem nächsten Takt.`);drawPat();save()});
 $('chain').onclick=()=>{const p=snap();R.chain=R.chain?0:1;drawPat();push(p);say(R.chain?'Alle gefüllten Pattern laufen nacheinander.':'Nur das gewählte Pattern läuft.')};
 $('pc').onclick=()=>{clip=JSON.stringify(Q());$('pv').disabled=false;say(`Pattern ${'ABCD'[R.pat]} von Kanal ${R.cur+1} kopiert.`)};
@@ -561,7 +568,7 @@ $('pv').onclick=()=>{const p=snap();S.p[R.pat]=JSON.parse(clip);drawPat();push(p
 $('px').onclick=()=>{const p=snap();S.p[R.pat]=ePat();drawPat();push(p);say(`Kanal ${R.cur+1}, Pattern ${'ABCD'[R.pat]} ist leer.`)};
 for(const[i,d]of[['lom',-12],['lop',12]])$(i).onclick=()=>{S.lo=clamp(S.lo+d,12,96);drawPat();save()};
 $('rec').onclick=()=>{rec=!rec;$('rec').setAttribute('aria-pressed',rec);if(rec){R.kb=1;keysMode();say(seq.on?'Aufnahme: Was du spielst, landet im laufenden Pattern.':'Aufnahme: Jede Taste füllt den rot umrandeten Schritt.')}drawPat()};
-function record(m){if(!rec)return;const p=snap();if(seq.on&&seq.ui>=0)S.p[seq.uiP].n[seq.ui]=m;else{Q().n[cur]=m;cur=(cur+1)%16}if(m<S.lo||m>S.lo+12)S.lo=clamp(Math.floor(m/12)*12,12,96);drawPat();push(p)}
+function record(m){if(!rec)return;const p=snap();if(seq.on&&seq.ui>=0)put(S.p[seq.uiP],seq.ui,m);else{put(Q(),cur,m);cur=(cur+1)%16}if(m<S.lo||m>S.lo+12)S.lo=clamp(Math.floor(m/12)*12,12,96);drawPat();push(p)}
 
 /* ---------- Kabel ---------- */
 let cabs=[],loose=null,pos={},run=false,sc=1;
@@ -686,7 +693,7 @@ if(root.classList.contains('app')){let nT;const nudge=()=>{clearTimeout(nT);nT=s
  nudge();addEventListener('pageshow',nudge);addEventListener('orientationchange',nudge);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nudge()})}
 
 /* ---------- Neue Fassung holen ---------- */
-const VERSION=3; // bei jeder Lieferung erhöhen, auch in version.json
+const VERSION=5; // bei jeder Lieferung erhöhen, auch in version.json
 function updateCheck(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(({v})=>{let u=null;try{u=sessionStorage.getItem('upd')}catch{}
  if(v>VERSION&&u!==String(v)&&!seq.on&&!touch&&!document.querySelector('dialog[open]')){try{sessionStorage.setItem('upd',v);localStorage.setItem('patchsynth',snap())}catch{return}const q=new URL(location.href);q.searchParams.set('v',v);location.replace(q)}}).catch(()=>{})}
 setTimeout(updateCheck,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCheck()});
