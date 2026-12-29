@@ -7,28 +7,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Patch-Synth">
 <meta name="theme-color" content="#343437">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
+<script>if(navigator.standalone||matchMedia("(display-mode:standalone)").matches)document.documentElement.classList.add("app")</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
 <style>
-:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--u:calc((100dvh - var(--st) - var(--sb))/100);--wall:#aaa69e;--panel:#cbc6ba;--ink:#1c1b1a;--dark:#343437;--in:#c9434a;--out:#3f8fc4;--w:8px;--fs:12px;
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--H:100dvh;--u:calc((var(--H) - var(--st) - var(--sb))/100);--x:max(0px,calc(100*var(--u) - 700px));--wall:#aaa69e;--panel:#cbc6ba;--ink:#1c1b1a;--dark:#343437;--in:#c9434a;--out:#3f8fc4;--w:8px;--fs:12px;
  --k:clamp(22px,calc(3.9*var(--u)),36px);--j:clamp(17px,calc(3*var(--u)),27px);--c1:clamp(23px,calc(4.6*var(--u)),43px);--kn:calc(2*var(--k) + 28px);--ft:clamp(16px,calc(2.7*var(--u)),26px);--sh:clamp(38px,calc(6.6*var(--u)),60px)}
 :root.kb{--sh:clamp(50px,calc(10.5*var(--u)),120px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{margin:0;display:flex;flex-direction:column;height:100dvh;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color-scheme:light;background:var(--wall) linear-gradient(200deg,#c3bfb7,#aaa69e 45%,#8f8b83) no-repeat;color:var(--ink);font:400 16px/1.45 Jost,Futura,"Century Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;display:flex;flex-direction:column;height:var(--H);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color-scheme:light;background:var(--wall) linear-gradient(200deg,#c3bfb7,#aaa69e 45%,#8f8b83) no-repeat;color:var(--ink);font:400 16px/1.45 Jost,Futura,"Century Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #0b5fa5;outline-offset:2px}
 .wrap{width:100%;max-width:1240px;margin-inline:auto;padding-inline:max(6px,1vw)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* iOS startet Home-Bildschirm-Apps um die Statusleiste zu kurz (WebKit 301108, 313800): volle Höhe erzwingen */
+:root.app{--H:min(100vh,calc(100dvh + var(--st)));height:var(--H);overflow:auto}
 body{padding-top:var(--st)}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--st);background:#343437}
-.wrap,.shelf .wrap{padding-left:max(6px,1vw,env(safe-area-inset-left,0px));padding-right:max(6px,1vw,env(safe-area-inset-right,0px))}
-.shelf{padding-bottom:calc(9px + var(--sb))}
-dialog{max-height:calc(100% - 24px - 2*var(--st))}
+#sf{position:fixed;top:0;left:0;right:0;height:var(--st);background:#343437;z-index:9}
+body .wrap,body .shelf .wrap{padding-left:max(6px,1vw,env(safe-area-inset-left,0px));padding-right:max(6px,1vw,env(safe-area-inset-right,0px))}
+body .shelf{padding-bottom:max(9px,calc(2px + .8*var(--sb)))}
+body dialog{max-height:calc(100% - 24px - 2*var(--st))}
 </style>
 </head>
 <body>
@@ -51,6 +54,7 @@ h1{font-size:26px;font-weight:500;line-height:1.05;margin:0 auto 0 4px;white-spa
 @media(max-width:679px),(max-height:520px){h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}}
 @media(max-height:520px){.chs,.seg{flex:1}}
 </style>
+<div id="sf"></div>
 <header class="wrap strip">
   <h1>Patch-Synthesizer</h1>
   <button class="btn ic" id="play" aria-pressed="false" aria-label="Pattern abspielen" title="Abspielen (Leertaste)"><svg viewBox="0 0 24 24"><path id="playi" d="M7 4L20 12L7 20Z" fill="currentColor"/></svg></button>
@@ -151,7 +155,8 @@ main{flex:1;min-height:0}
 @media(orientation:landscape) and (max-height:520px){#pat:not([hidden]){grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 196px;column-gap:8px}.rollw{grid-area:1/1/3/2}.tie{grid-area:3/1}.prow{grid-area:1/2;flex-wrap:wrap}.prow .btn{height:28px;min-height:28px;font-size:13px}.pk{grid-area:2/2/4/3;flex-wrap:wrap;align-content:center}.pk .btn{height:32px}.kw{flex:1 0 30%}.oct{flex-direction:row}.tie button{height:18px}.labs{font-size:10px}
  .cs{gap:3px;padding:2px 4px}.cs .kw span{display:none}.ms .btn{height:26px;min-height:26px}.cs>button.t{min-height:30px}}
 #tip{position:absolute;z-index:5;transform:translate(-50%,-100%);background:#1c1b1a;color:#fff;font-size:15px;padding:3px 10px;border-radius:3px;white-space:nowrap;pointer-events:none}
-@media(max-width:679px) and (orientation:portrait){:root.kb{--k:clamp(22px,calc(3.6*var(--u)),34px);--c1:clamp(22px,calc(4.2*var(--u)),40px)}
+@media(max-width:679px) and (orientation:portrait){:root{--k:clamp(22px,calc(3.9*var(--u) + .025*var(--x)),44px);--c1:clamp(23px,calc(4.6*var(--u) + .042*var(--x)),54px);--j:clamp(17px,calc(3*var(--u) + .025*var(--x)),32px)}
+ :root.kb{--k:clamp(22px,calc(3.6*var(--u) + .025*var(--x)),42px);--c1:clamp(22px,calc(4.2*var(--u) + .042*var(--x)),50px)}
  #g-rib .jk,#g-gen .jk{height:calc(3*var(--c1) + 18px)}
  .inst{grid-template:minmax(0,1fr) auto/39% minmax(0,1fr)}.stage{grid-column:1/3}
  .top{grid-template-columns:1fr}.spk{display:none}.scope{height:90%;width:auto;aspect-ratio:1.35;max-width:92%}
@@ -662,8 +667,12 @@ $('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)retur
 $('hb').onclick=()=>$('hlp').showModal();$('hx').onclick=()=>$('hlp').close();$('hlp').onclick=e=>{if(e.target==$('hlp'))$('hlp').close()};
 $('neu').onclick=e=>sure(e.target,'Alles leeren?',()=>{const p=snap();stop();const n=demo();n.ch.forEach(c=>c.p=[0,1,2,3].map(ePat));n.view=R.view;n.kb=R.kb;load(n);push(p);$('dlg').close();delete e.target.dataset.sure;e.target.textContent='Neues Stück';say('Leeres Stück mit vier Klängen. Rückgängig holt das alte zurück.')});
 
+/* ---------- iPhone-Vollbild: Seite kurz anstoßen, damit iOS die ganze Höhe hergibt ---------- */
+if(root.classList.contains('app')){let nT;const nudge=()=>{clearTimeout(nT);nT=setTimeout(()=>{root.style.minHeight='calc(var(--H) + 1px)';requestAnimationFrame(()=>requestAnimationFrame(()=>{root.style.minHeight='';scrollTo(0,0)}))},120)};
+ nudge();addEventListener('pageshow',nudge);addEventListener('orientationchange',nudge);document.addEventListener('visibilitychange',()=>{if(!document.hidden)nudge()})}
+
 /* ---------- Neue Fassung holen ---------- */
-const VERSION=1; // bei jeder Lieferung erhöhen, auch in version.json
+const VERSION=2; // bei jeder Lieferung erhöhen, auch in version.json
 function updateCheck(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(({v})=>{let u=null;try{u=sessionStorage.getItem('upd')}catch{}
  if(v>VERSION&&u!==String(v)&&!seq.on&&!touch&&!document.querySelector('dialog[open]')){try{sessionStorage.setItem('upd',v);localStorage.setItem('patchsynth',snap())}catch{return}const q=new URL(location.href);q.searchParams.set('v',v);location.replace(q)}}).catch(()=>{})}
 setTimeout(updateCheck,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateCheck()});
